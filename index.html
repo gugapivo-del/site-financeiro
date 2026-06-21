@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Controle Financeiro</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f4f8;
+    color: #111;
+    transition: 0.3s;
+  }
+
+  body.dark {
+    background: #0f172a;
+    color: #f1f5f9;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 520px;
+    margin: auto;
+    padding: 15px;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 22px;
+  }
+
+  .btn-theme {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    font-weight: bold;
+    background: #222;
+    color: white;
+  }
+
+  body.dark .btn-theme {
+    background: #f1f5f9;
+    color: #111;
+  }
+
+  .card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  body.dark .card {
+    background: #1e293b;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  body.dark input {
+    background: #0f172a;
+    color: white;
+    border: 1px solid #334155;
+  }
+
+  button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 10px;
+    background: #4f7cff;
+    color: white;
+    font-weight: bold;
+    font-size: 16px;
+  }
+
+  .item {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    padding: 8px;
+    border-radius: 8px;
+    background: #f1f5f9;
+    font-size: 14px;
+  }
+
+  body.dark .item {
+    background: #334155;
+  }
+
+  .total {
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  .positive { color: #2ecc71; }
+  .negative { color: #ff5c5c; }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>💰 Controle Financeiro</h1>
+
+<button class="btn-theme" onclick="toggleTheme()">🌙 Alternar Modo</button>
+
+<!-- SALÁRIO -->
+<div class="card">
+  <h3>Salário do Mês</h3>
+  <input id="salaryInput" type="number" placeholder="Digite seu salário">
+  <button onclick="setSalary()">Salvar</button>
+  <p>Atual: R$ <span id="salary">0</span></p>
+</div>
+
+<!-- FIXAS -->
+<div class="card">
+  <h3>🏠 Contas Fixas</h3>
+
+  <input id="fixedName" placeholder="Nome da conta">
+  <input id="fixedValue" type="number" placeholder="Valor">
+  <button onclick="addFixed()">Adicionar</button>
+
+  <div id="fixedList"></div>
+  <p class="total">Total: R$ <span id="fixedTotal">0</span></p>
+</div>
+
+<!-- LAZER -->
+<div class="card">
+  <h3>🎮 Lazer</h3>
+
+  <input id="funName" placeholder="Nome do gasto">
+  <input id="funValue" type="number" placeholder="Valor">
+  <button onclick="addFun()">Adicionar</button>
+
+  <div id="funList"></div>
+  <p class="total">Total: R$ <span id="funTotal">0</span></p>
+</div>
+
+<!-- SALDO -->
+<div class="card">
+  <h3>📊 Saldo Final</h3>
+  <p class="positive">💚 Positivo: R$ <span id="positive">0</span></p>
+  <p class="negative">🔴 Negativo: R$ <span id="negative">0</span></p>
+</div>
+
+</div>
+
+<script>
+let salary = 0;
+let fixed = [];
+let fun = [];
+
+/* ===== SAVE ===== */
+function save() {
+  localStorage.setItem("finance", JSON.stringify({
+    salary,
+    fixed,
+    fun
+  }));
+}
+
+/* ===== LOAD ===== */
+function load() {
+  const data = JSON.parse(localStorage.getItem("finance"));
+  if (data) {
+    salary = data.salary || 0;
+    fixed = data.fixed || [];
+    fun = data.fun || [];
+  }
+}
+
+/* ===== SALÁRIO ===== */
+function setSalary() {
+  salary = Number(document.getElementById("salaryInput").value) || 0;
+  save();
+  update();
+}
+
+/* ===== FIXAS ===== */
+function addFixed() {
+  const name = document.getElementById("fixedName").value;
+  const value = Number(document.getElementById("fixedValue").value);
+
+  if (!name || !value) return;
+
+  fixed.push({ name, value });
+
+  document.getElementById("fixedName").value = "";
+  document.getElementById("fixedValue").value = "";
+
+  save();
+  update();
+}
+
+/* ===== LAZER ===== */
+function addFun() {
+  const name = document.getElementById("funName").value;
+  const value = Number(document.getElementById("funValue").value);
+
+  if (!name || !value) return;
+
+  fun.push({ name, value });
+
+  document.getElementById("funName").value = "";
+  document.getElementById("funValue").value = "";
+
+  save();
+  update();
+}
+
+/* ===== REMOVE ===== */
+function removeFixed(i) {
+  fixed.splice(i, 1);
+  save();
+  update();
+}
+
+function removeFun(i) {
+  fun.splice(i, 1);
+  save();
+  update();
+}
+
+/* ===== UPDATE ===== */
+function update() {
+  let fixedTotal = fixed.reduce((a,b)=>a+b.value,0);
+  let funTotal = fun.reduce((a,b)=>a+b.value,0);
+
+  document.getElementById("salary").innerText = salary;
+  document.getElementById("fixedTotal").innerText = fixedTotal;
+  document.getElementById("funTotal").innerText = funTotal;
+
+  document.getElementById("fixedList").innerHTML =
+    fixed.map((i, idx)=>`
+      <div class="item">
+        ${i.name} - R$ ${i.value}
+        <button onclick="removeFixed(${idx})">X</button>
+      </div>
+    `).join("");
+
+  document.getElementById("funList").innerHTML =
+    fun.map((i, idx)=>`
+      <div class="item">
+        ${i.name} - R$ ${i.value}
+        <button onclick="removeFun(${idx})">X</button>
+      </div>
+    `).join("");
+
+  let total = salary - (fixedTotal + funTotal);
+
+  document.getElementById("positive").innerText = total >= 0 ? total : 0;
+  document.getElementById("negative").innerText = total < 0 ? Math.abs(total) : 0;
+}
+
+/* ===== THEME ===== */
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("theme", document.body.classList.contains("dark"));
+}
+
+function loadTheme() {
+  if (localStorage.getItem("theme") === "true") {
+    document.body.classList.add("dark");
+  }
+}
+
+/* ===== INIT ===== */
+load();
+loadTheme();
+update();
+
+</script>
+
+</body>
+</html>
